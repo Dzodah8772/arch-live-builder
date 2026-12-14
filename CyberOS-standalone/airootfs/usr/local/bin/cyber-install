@@ -9,8 +9,19 @@ if [[ ! -d /sys/firmware/efi ]]; then
   exit 1
 fi
 
-if ! command -v lsblk >/dev/null || ! command -v findmnt >/dev/null || ! command -v udevadm >/dev/null; then
-  echo "Отсутствуют необходимые системные утилиты (lsblk/findmnt/udevadm)." >&2
+if ! command -v lsblk >/dev/null || ! command -v findmnt >/dev/null || ! command -v udevadm >/dev/null || ! command -v mountpoint >/dev/null; then
+  echo "Отсутствуют необходимые системные утилиты (lsblk/findmnt/udevadm/mountpoint)." >&2
+  exit 1
+fi
+
+# Never unmount or overwrite a pre-existing user mount under /mnt.
+if mountpoint -q /mnt; then
+  echo "Точка /mnt уже смонтирована; установщик не будет её затрагивать." >&2
+  exit 1
+fi
+mkdir -p /mnt
+if find /mnt -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
+  echo "Каталог /mnt не пуст; установщик не будет удалять его содержимое." >&2
   exit 1
 fi
 
