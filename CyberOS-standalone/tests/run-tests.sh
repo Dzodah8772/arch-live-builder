@@ -31,6 +31,8 @@ grep -q 'Не удалось определить Live-носитель; уст�
 grep -q 'ERASE $DISK' "$INSTALLER"
 grep -q 'lsblk -dnro TYPE' "$INSTALLER"
 grep -q 'udevadm settle' "$INSTALLER"
+grep -q 'mountpoint -q /mnt' "$INSTALLER"
+grep -q 'find /mnt -mindepth 1 -maxdepth 1' "$INSTALLER"
 grep -q 'lsblk -lnpo PATH,PARTN' "$INSTALLER"
 grep -q '/sys/firmware/efi' "$INSTALLER"
 ! grep -q 'agetty --autologin root' "$ROOT/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf" 2>/dev/null || {
