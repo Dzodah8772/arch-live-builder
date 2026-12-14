@@ -1,18 +1,22 @@
 # CyberOS Minimal Standalone
 
-Arch Linux based CyberOS ISO profile for VirtualBox and UEFI/BIOS PCs.
+Arch Linux based live ISO profile. The live image advertises BIOS (Syslinux) and UEFI (systemd-boot) boot modes; **the current destructive installer is UEFI-only**. BIOS boot is for live-session evaluation only and installation must not be attempted from BIOS mode.
 
 ## Included
-- Arch Linux base, i3, LightDM, Alacritty
+- Arch Linux base, i3, Alacritty
 - Firefox, Thunar
 - NetworkManager + iwd
 - PipeWire audio
 - Btrfs tools, zram and related utilities
-- systemd-boot for UEFI and Syslinux for BIOS
-- custom `cyber-install` installer
-- Btrfs `@` and `@home` subvolumes in whole-disk install mode
+- systemd-boot for UEFI installation
+- custom whole-disk `cyber-install` installer
 
-LUKS, snapshots and Secure Boot packages are present for future expansion; the current installer does not configure them automatically.
+LUKS, snapshots and Secure Boot packages are not configured by the current installer.
+
+## Safety notice
+The installer repartitions and formats the selected whole disk. It is destructive and must only be tested in a disposable virtual machine with a virtual disk containing no needed data. It refuses to continue if it cannot identify the live boot device, compares block-device major/minor identifiers (including parent devices), rejects mounted/removable targets, and rechecks the target identity before destructive commands. Never use it on a physical disk for testing.
+
+The live image no longer logs in automatically as root or launches the installer automatically. Start `cyber-install` manually from the live session after reviewing the selected disk.
 
 ## Build on Arch
 ```bash
@@ -29,24 +33,14 @@ docker run --rm --privileged -v "$PWD/CyberOS-standalone:/src" -w /src archlinux
 
 The ISO and SHA256SUMS are written to `out/`.
 
-## VirtualBox
-Recommended: 2-4 CPU cores, 4 GiB RAM, 20 GiB disk, 128 MiB video memory, NAT networking.
-For UEFI testing enable **EFI**. BIOS boot is also included.
+## VirtualBox validation
+Use a disposable VM (2–4 CPUs, 4 GiB RAM, 20 GiB virtual disk, NAT). Test UEFI installation first. BIOS live boot may be checked separately, but installation is intentionally unsupported in BIOS mode. A successful CI build is not equivalent to a VirtualBox boot/install test.
 
-Boot the ISO and run:
-```bash
-cyber-install
-```
-The current installer is whole-disk and destructive. It creates GPT, an EFI partition and Btrfs root with `@` and `@home`. Test in a disposable VM first.
-
-## CI
-`.github/workflows/cyberos-iso.yml` validates the profile and builds/uploads the ISO as a GitHub Actions artifact.
-
-## Validation
+## Tests
 ```bash
 bash tests/run-tests.sh
 ```
-These are profile/safety checks; a real VirtualBox boot test is still required.
+These are static profile/safety checks. They do not prove that the ISO boots or that installation succeeds; those require a disposable VirtualBox test.
 
 ## License
 MIT.
