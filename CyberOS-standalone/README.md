@@ -16,7 +16,7 @@ LUKS, snapshots and Secure Boot packages are not configured by the current insta
 ## Safety notice
 The installer repartitions and formats the selected whole disk. It is destructive and must only be tested in a disposable virtual machine with a virtual disk containing no needed data. It refuses to continue if it cannot identify the live boot device, compares block-device major/minor identifiers (including parent devices), rejects mounted/removable targets, and rechecks the target identity before destructive commands. Never use it on a physical disk for testing.
 
-The live image no longer logs in automatically as root or launches the installer automatically. Start `cyber-install` manually from the live session after reviewing the selected disk.
+The live image does not auto-login as root and does not launch the installer automatically. Sign in at the console as `cyber` (the live account has no password); the i3 session starts after login. The live user can run only the installer with elevated privileges: `sudo cyber-install`. The sudoers rule does not grant general passwordless root access.
 
 ## Build on Arch
 ```bash
