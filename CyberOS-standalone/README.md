@@ -3,10 +3,10 @@
 Arch Linux based live ISO profile. The live image advertises BIOS (Syslinux) and UEFI (systemd-boot) boot modes; **the current destructive installer is UEFI-only**. BIOS boot is for live-session evaluation only and installation must not be attempted from BIOS mode.
 
 ## Included
-- Arch Linux base, i3, Alacritty
-- Firefox, Thunar
+- Arch Linux base, i3, Alacritty, Xorg and xinit (no display manager)
+- Firefox and Thunar
 - NetworkManager + iwd
-- PipeWire audio
+- PipeWire audio stack (PipeWire, PulseAudio compatibility and WirePlumber)
 - Btrfs tools, zram and related utilities
 - systemd-boot for UEFI installation
 - custom whole-disk `cyber-install` installer
