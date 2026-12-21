@@ -1,0 +1,1 @@
+cyber ALL=(root) NOPASSWD: /usr/local/bin/cyber-install
