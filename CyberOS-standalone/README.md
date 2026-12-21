@@ -1,20 +1,22 @@
 # CyberOS Minimal Standalone
 
-Arch Linux based CyberOS ISO profile for VirtualBox and UEFI/BIOS PCs.
+Arch Linux based live ISO profile for x86_64. The image profile supports BIOS (Syslinux) and UEFI (systemd-boot) live boot. The installer in this build-only branch is legacy and UEFI-only.
 
 ## Included
-- Arch Linux base, i3, LightDM, Alacritty
-- Firefox, Thunar
+- Arch Linux base, i3, Alacritty, Xorg and xinit (no display manager)
+- Firefox and Thunar
 - NetworkManager + iwd
-- PipeWire audio
-- Btrfs tools, zram and related utilities
+- PipeWire audio stack
+- Btrfs tools and zram
 - systemd-boot for UEFI and Syslinux for BIOS
-- custom `cyber-install` installer
-- Btrfs `@` and `@home` subvolumes in whole-disk install mode
 
-LUKS, snapshots and Secure Boot packages are present for future expansion; the current installer does not configure them automatically.
+## Important installer warning
+This PR (#13) focuses on build and output-directory safety. It still inherits the older destructive installer and root auto-login behavior from its base branch. **Do not run the installer or use this branch as a release image.** Review the dependent [PR #14](https://github.com/Dzodah8772/arch-live-builder/pull/14), which replaces the installer safety logic and removes automatic root login/installer launch. Any installer test must use a disposable VirtualBox VM with a disposable virtual disk. Never test on a physical disk.
+
+The installer is UEFI-only. BIOS support in this branch is for live-session boot evaluation, not installation. LUKS, snapshots and Secure Boot are not configured.
 
 ## Build on Arch
+Install the build dependency, then run:
 ```bash
 sudo pacman -S --needed archiso
 cd CyberOS-standalone
@@ -24,29 +26,23 @@ cd CyberOS-standalone
 ## Build with Docker
 From repository root:
 ```bash
-docker run --rm --privileged -v "$PWD/CyberOS-standalone:/src" -w /src archlinux:latest ./build.sh
+docker build --pull -t cyberos-builder .
+mkdir -p CyberOS-standalone/out
+docker run --rm --privileged \
+  -v "$PWD/CyberOS-standalone/out:/workspace/out" \
+  cyberos-builder
 ```
 
-The ISO and SHA256SUMS are written to `out/`.
+The ISO and SHA256SUMS are written to `CyberOS-standalone/out/`.
 
-## VirtualBox
-Recommended: 2-4 CPU cores, 4 GiB RAM, 20 GiB disk, 128 MiB video memory, NAT networking.
-For UEFI testing enable **EFI**. BIOS boot is also included.
+## VirtualBox validation
+Use a disposable VM (2–4 CPUs, 4 GiB RAM, 20 GiB virtual disk, NAT). Check BIOS and UEFI live boot separately. Do not run the legacy installer from this PR.
 
-Boot the ISO and run:
-```bash
-cyber-install
-```
-The current installer is whole-disk and destructive. It creates GPT, an EFI partition and Btrfs root with `@` and `@home`. Test in a disposable VM first.
-
-## CI
-`.github/workflows/cyberos-iso.yml` validates the profile and builds/uploads the ISO as a GitHub Actions artifact.
-
-## Validation
+## Tests
 ```bash
 bash tests/run-tests.sh
 ```
-These are profile/safety checks; a real VirtualBox boot test is still required.
+These are static profile/build checks. They do not prove that the ISO boots or that installation succeeds.
 
 ## License
 MIT.
