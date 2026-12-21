@@ -13,11 +13,33 @@ cd "$PROFILE_DIR"
 
 pacman -Sy --needed --noconfirm archiso
 
+# Refuse to recursively delete data hidden behind nested mounts. The root
+# Docker bind mount at out/ is expected, but mounts below it are not.
+assert_no_mounts_in_tree() {
+    local dir="$1"
+    local allow_root_mount="$2"
+    local canonical_dir mount_target
+
+    canonical_dir="$(realpath -m -- "$dir")"
+    while IFS= read -r mount_target; do
+        mount_target="$(realpath -m -- "$mount_target")"
+        if [[ "$mount_target" == "$canonical_dir" && "$allow_root_mount" == "yes" ]]; then
+            continue
+        fi
+        if [[ "$mount_target" == "$canonical_dir" || "$mount_target" == "$canonical_dir/"* ]]; then
+            echo "Ошибка: обнаружена точка монтирования внутри $dir: $mount_target" >&2
+            echo "Сначала безопасно размонтируйте её; очистка отменена." >&2
+            return 1
+        fi
+    done < <(findmnt -rn --raw -o TARGET)
+}
+
 # work is disposable build state. Guard against symlinks before removing it.
 if [[ -L "$WORK_DIR" ]]; then
     echo "Ошибка: work не должен быть символической ссылкой." >&2
     exit 1
 fi
+assert_no_mounts_in_tree "$WORK_DIR" no
 rm -rf -- "$WORK_DIR"
 mkdir -p -- "$WORK_DIR"
 
@@ -28,6 +50,7 @@ if [[ -L "$OUT_DIR" ]]; then
     exit 1
 fi
 mkdir -p -- "$OUT_DIR"
+assert_no_mounts_in_tree "$OUT_DIR" yes
 find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
