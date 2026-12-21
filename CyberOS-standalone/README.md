@@ -1,22 +1,24 @@
 # CyberOS Minimal Standalone
 
-Arch Linux based live ISO profile for x86_64. The image profile supports BIOS (Syslinux) and UEFI (systemd-boot) live boot. The installer in this build-only branch is legacy and UEFI-only.
+Arch Linux based live ISO profile. The live image advertises BIOS (Syslinux) and UEFI (systemd-boot) boot modes; **the current destructive installer is UEFI-only**. BIOS boot is for live-session evaluation only and installation must not be attempted from BIOS mode.
 
 ## Included
 - Arch Linux base, i3, Alacritty, Xorg and xinit (no display manager)
 - Firefox and Thunar
 - NetworkManager + iwd
-- PipeWire audio stack
-- Btrfs tools and zram
-- systemd-boot for UEFI and Syslinux for BIOS
+- PipeWire audio stack (PipeWire, PulseAudio compatibility and WirePlumber)
+- Btrfs tools, zram and related utilities
+- systemd-boot for UEFI installation
+- custom whole-disk `cyber-install` installer
 
-## Important installer warning
-This PR (#13) focuses on build and output-directory safety. It still inherits the older destructive installer and root auto-login behavior from its base branch. **Do not run the installer or use this branch as a release image.** Review the dependent [PR #14](https://github.com/Dzodah8772/arch-live-builder/pull/14), which replaces the installer safety logic and removes automatic root login/installer launch. Any installer test must use a disposable VirtualBox VM with a disposable virtual disk. Never test on a physical disk.
+LUKS, snapshots and Secure Boot packages are not configured by the current installer.
 
-The installer is UEFI-only. BIOS support in this branch is for live-session boot evaluation, not installation. LUKS, snapshots and Secure Boot are not configured.
+## Safety notice
+The installer repartitions and formats the selected whole disk. It is destructive and must only be tested in a disposable virtual machine with a virtual disk containing no needed data. It refuses to continue if it cannot identify the live boot device, compares block-device major/minor identifiers (including parent devices), rejects mounted/removable targets, and rechecks the target identity before destructive commands. Never use it on a physical disk for testing.
+
+The live image no longer logs in automatically as root or launches the installer automatically. Start `cyber-install` manually from the live session after reviewing the selected disk.
 
 ## Build on Arch
-Install the build dependency, then run:
 ```bash
 sudo pacman -S --needed archiso
 cd CyberOS-standalone
@@ -24,7 +26,7 @@ cd CyberOS-standalone
 ```
 
 ## Build with Docker
-From repository root:
+From repository root (the Dockerfile installs a consistent Arch build environment):
 ```bash
 docker build --pull -t cyberos-builder .
 mkdir -p CyberOS-standalone/out
@@ -33,16 +35,16 @@ docker run --rm --privileged \
   cyberos-builder
 ```
 
-The ISO and SHA256SUMS are written to `CyberOS-standalone/out/`.
+The ISO and SHA256SUMS are written to `out/`.
 
 ## VirtualBox validation
-Use a disposable VM (2–4 CPUs, 4 GiB RAM, 20 GiB virtual disk, NAT). Check BIOS and UEFI live boot separately. Do not run the legacy installer from this PR.
+Use a disposable VM (2–4 CPUs, 4 GiB RAM, 20 GiB virtual disk, NAT). Test UEFI installation first. BIOS live boot may be checked separately, but installation is intentionally unsupported in BIOS mode. A successful CI build is not equivalent to a VirtualBox boot/install test.
 
 ## Tests
 ```bash
 bash tests/run-tests.sh
 ```
-These are static profile/build checks. They do not prove that the ISO boots or that installation succeeds.
+These are static profile/safety checks. They do not prove that the ISO boots or that installation succeeds; those require a disposable VirtualBox test.
 
 ## License
 MIT.
