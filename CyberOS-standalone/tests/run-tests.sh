@@ -19,6 +19,7 @@ grep -q '^xorg-server$' "$ROOT/packages.x86_64"
 grep -q '^i3-wm$' "$ROOT/packages.x86_64"
 grep -q '^networkmanager
 bash -n "$ROOT/build.sh"
+! grep -Eq '^pacman -Sy([[:space:]]|$)' "$ROOT/build.sh"
 bash -n "$INSTALLER"
 
 # Destructive installer safeguards: fail closed and compare canonical device IDs.
