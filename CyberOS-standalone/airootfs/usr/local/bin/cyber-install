@@ -69,11 +69,23 @@ read -r -p "Для подтверждения введите ERASE $DISK: " CONF
 
 # Revalidate the exact device identity immediately before each destructive step.
 assert_target_safe() {
-  local now_mm live_now
+  local now_mm live_now now_type now_rm live_source_now
   [[ -b "$DISK" ]] || { echo "Целевое устройство исчезло; остановка." >&2; return 1; }
   now_mm="$(lsblk -dnro MAJ:MIN "$DISK" | tr -d '[:space:]')"
+  now_type="$(lsblk -dnro TYPE "$DISK" | tr -d '[:space:]')"
+  now_rm="$(lsblk -dnro RM "$DISK" | tr -d '[:space:]')"
+  [[ "$now_type" == "disk" && "$now_rm" != "1" ]] || {
+    echo "Тип или признак съёмности целевого диска изменился; остановка." >&2; return 1;
+  }
   [[ -n "$now_mm" && "$now_mm" == "$TARGET_MM" ]] || {
     echo "Идентификатор целевого устройства изменился; остановка." >&2; return 1;
+  }
+  [[ -b "$LIVE_SOURCE" ]] || { echo "Live-носитель исчез; остановка." >&2; return 1; }
+  live_source_now="$(findmnt -nro SOURCE /run/archiso/bootmnt 2>/dev/null | head -n1 || true)"
+  live_source_now="${live_source_now%%\[*}"
+  live_source_now="$(readlink -f -- "$live_source_now" 2>/dev/null || true)"
+  [[ "$live_source_now" == "$LIVE_SOURCE" ]] || {
+    echo "Источник Live-системы изменился; остановка." >&2; return 1;
   }
   live_now="$(lsblk -s -nrpo MAJ:MIN "$LIVE_SOURCE" 2>/dev/null || true)"
   [[ -n "$live_now" ]] || { echo "Потеряна идентификация Live-носителя; остановка." >&2; return 1; }
@@ -107,9 +119,22 @@ done
 UCODE_PKG=intel-ucode
 grep -qi amd /proc/cpuinfo && UCODE_PKG=amd-ucode
 
+MOUNT_POINTS=()
+
+mount_tracked() {
+  mount "$@"
+  MOUNT_POINTS+=("${!#}")
+}
+
 cleanup() {
+  local i target
   unset PASS PASS2 2>/dev/null || true
-  umount -R /mnt 2>/dev/null || true
+  for ((i=${#MOUNT_POINTS[@]} - 1; i >= 0; i--)); do
+    target="${MOUNT_POINTS[i]}"
+    if mountpoint -q -- "$target"; then
+      umount -- "$target" || echo "Не удалось безопасно размонтировать $target." >&2
+    fi
+  done
 }
 trap cleanup EXIT
 
@@ -134,14 +159,14 @@ assert_target_safe
 mkfs.fat -F32 "$P1"
 assert_target_safe
 mkfs.btrfs -f "$P2"
-mount "$P2" /mnt
+mount_tracked "$P2" /mnt
 btrfs subvolume create /mnt/@
 btrfs subvolume create /mnt/@home
 umount /mnt
-mount -o subvol=@,compress=zstd "$P2" /mnt
+mount_tracked -o subvol=@,compress=zstd "$P2" /mnt
 mkdir -p /mnt/home /mnt/boot
-mount -o subvol=@home,compress=zstd "$P2" /mnt/home
-mount "$P1" /mnt/boot
+mount_tracked -o subvol=@home,compress=zstd "$P2" /mnt/home
+mount_tracked "$P1" /mnt/boot
 
 pacstrap -K /mnt base linux linux-firmware "$UCODE_PKG" btrfs-progs i3-wm i3status dmenu alacritty xorg-server xorg-xinit networkmanager iwd sudo nano vim zram-generator
 
@@ -185,6 +210,6 @@ printf '%s:%s\n' "$USERNAME" "$PASS" | arch-chroot /mnt chpasswd
 unset PASS PASS2
 echo "Установка CyberOS завершена. Извлеките ISO и перезагрузитесь."
 read -r -p "Нажмите Enter для перезагрузки..."
-umount -R /mnt
+cleanup
 trap - EXIT
 reboot
