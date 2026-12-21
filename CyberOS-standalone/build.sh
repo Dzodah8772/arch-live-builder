@@ -11,7 +11,7 @@ OUT_DIR="$PROFILE_DIR/out"
 
 cd "$PROFILE_DIR"
 
-pacman -Sy --needed --noconfirm archiso
+# archiso is installed by the Dockerfile; native builds install it per README.
 
 # Refuse to recursively delete data hidden behind nested mounts. The root
 # Docker bind mount at out/ is expected, but mounts below it are not.
