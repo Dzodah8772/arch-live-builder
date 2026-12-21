@@ -19,6 +19,7 @@ grep -q '^i3-wm$' "$ROOT/packages.x86_64"
 grep -q '^networkmanager$' "$ROOT/packages.x86_64"
 
 bash -n "$ROOT/build.sh"
+! grep -Eq '^pacman -Sy([[:space:]]|$)' "$ROOT/build.sh"
 bash -n "$ROOT/airootfs/usr/local/bin/cyber-install"
 
 grep -q 'wipefs -af "$DISK"' "$ROOT/airootfs/usr/local/bin/cyber-install"
