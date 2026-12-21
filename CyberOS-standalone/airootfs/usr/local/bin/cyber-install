@@ -168,7 +168,7 @@ mkdir -p /mnt/home /mnt/boot
 mount_tracked -o subvol=@home,compress=zstd "$P2" /mnt/home
 mount_tracked "$P1" /mnt/boot
 
-pacstrap -K /mnt base linux linux-firmware "$UCODE_PKG" btrfs-progs i3-wm i3status dmenu alacritty xorg-server xorg-xinit networkmanager iwd sudo nano vim zram-generator
+pacstrap -K /mnt base linux linux-firmware "$UCODE_PKG" btrfs-progs i3-wm i3status dmenu alacritty xorg-server xorg-xinit networkmanager iwd sudo nano vim zram-generator firefox thunar pipewire pipewire-pulse wireplumber
 
 genfstab -U /mnt >> /mnt/etc/fstab
 arch-chroot /mnt /bin/bash <<CHROOT
