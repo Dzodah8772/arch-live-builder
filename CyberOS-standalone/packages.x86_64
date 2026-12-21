@@ -12,8 +12,6 @@ dmenu
 alacritty
 xorg-server
 xorg-xinit
-lightdm
-lightdm-gtk-greeter
 networkmanager
 iwd
 sudo
