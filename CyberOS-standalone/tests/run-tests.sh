@@ -33,6 +33,8 @@ grep -q 'parted -s "$DISK" mklabel gpt' "$ROOT/airootfs/usr/local/bin/cyber-inst
 # Regression checks: preserve a mounted output directory, clear its contents only,
 # and verify generated ISO checksums.
 grep -Fq 'find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +' "$ROOT/build.sh"
+grep -q 'assert_no_mounts_in_tree' "$ROOT/build.sh"
+grep -Fq 'findmnt -rn --raw -o TARGET' "$ROOT/build.sh"
 ! grep -Eq 'rm -rf[^\n]*out' "$ROOT/build.sh"
 grep -Fq 'sha256sum -c SHA256SUMS' "$ROOT/build.sh"
 grep -Fq 'iso_files=' "$ROOT/build.sh"
