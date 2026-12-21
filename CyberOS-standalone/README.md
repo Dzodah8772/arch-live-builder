@@ -22,9 +22,13 @@ cd CyberOS-standalone
 ```
 
 ## Build with Docker
-From repository root:
+From repository root (the Dockerfile installs a consistent Arch build environment):
 ```bash
-docker run --rm --privileged -v "$PWD/CyberOS-standalone:/src" -w /src archlinux:latest ./build.sh
+docker build --pull -t cyberos-builder .
+mkdir -p CyberOS-standalone/out
+docker run --rm --privileged \
+  -v "$PWD/CyberOS-standalone/out:/workspace/out" \
+  cyberos-builder
 ```
 
 The ISO and SHA256SUMS are written to `out/`.
