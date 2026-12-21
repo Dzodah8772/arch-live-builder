@@ -37,6 +37,9 @@ docker run --rm --privileged \
 
 The ISO and SHA256SUMS are written to `out/`.
 
+## GitHub Actions artifacts
+The `CyberOS ISO` workflow validates the profile, builds the ISO, verifies `SHA256SUMS`, and uploads the ISO plus checksum file as a temporary Actions artifact. Download and verify the checksum before testing. A successful CI build is not proof of a successful VM boot or installation.
+
 ## VirtualBox validation
 Use a disposable VM (2–4 CPUs, 4 GiB RAM, 20 GiB virtual disk, NAT). Test UEFI installation first. BIOS live boot may be checked separately, but installation is intentionally unsupported in BIOS mode. A successful CI build is not equivalent to a VirtualBox boot/install test.
 
