@@ -9,6 +9,7 @@ test -f "$ROOT/packages.x86_64"
 test -f "$INSTALLER"
 test -f "$ROOT/airootfs/etc/pacman.d/hooks/90-cyber-live-user.hook"
 test -f "$ROOT/airootfs/usr/local/bin/cyber-create-live-user"
+test -x "$ROOT/airootfs/usr/local/bin/cyber-create-live-user"
 test -f "$ROOT/airootfs/etc/sudoers.d/cyber-install"
 test -f "$ROOT/airootfs/etc/skel/.bash_profile"
 
