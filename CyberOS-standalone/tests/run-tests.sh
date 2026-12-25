@@ -31,6 +31,9 @@ grep -Fq 'findmnt -rn --raw -o TARGET' "$ROOT/build.sh"
 grep -Fq 'find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +' "$ROOT/build.sh"
 ! grep -Eq 'rm -rf[^[:space:]]*out' "$ROOT/build.sh"
 grep -Fq 'sha256sum -c SHA256SUMS' "$ROOT/build.sh"
+grep -Fq 'LIVE_ROOT="$WORK_DIR/x86_64/airootfs"' "$ROOT/build.sh"
+grep -Fq 'cyber-create-live-user"' "$ROOT/build.sh"
+grep -Fq 'grep -q '^cyber:'' "$ROOT/build.sh"
 grep -Fq 'iso_files=' "$ROOT/build.sh"
 
 # Installer must identify and revalidate the Live device and target disk.
