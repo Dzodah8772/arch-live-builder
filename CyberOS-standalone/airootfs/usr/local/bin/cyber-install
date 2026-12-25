@@ -151,13 +151,45 @@ parted -s "$DISK" mkpart primary btrfs 513MiB 100%
 partprobe "$DISK"
 udevadm settle
 
-P1="$(lsblk -lnpo PATH,PARTN "$DISK" | awk '$2 == 1 {print $1; exit}')"
-P2="$(lsblk -lnpo PATH,PARTN "$DISK" | awk '$2 == 2 {print $1; exit}')"
-[[ -b "$P1" && -b "$P2" ]] || { echo "Не удалось обнаружить созданные разделы." >&2; exit 1; }
+# Accept only exactly one direct child partition with the expected number.
+# PKNAME must identify the selected whole disk; never format a nested/foreign device.
+TARGET_NAME="$(basename -- "$DISK")"
+find_target_partition() {
+  local number="$1"
+  lsblk -nrpo PATH,PARTN,TYPE,PKNAME "$DISK" |
+    awk -v n="$number" -v parent="$TARGET_NAME" '$2 == n && $3 == "part" && $4 == parent { print $1 }'
+}
+
+mapfile -t P1_MATCHES < <(find_target_partition 1)
+mapfile -t P2_MATCHES < <(find_target_partition 2)
+[[ ${#P1_MATCHES[@]} -eq 1 && ${#P2_MATCHES[@]} -eq 1 ]] || {
+  echo "Не удалось однозначно определить разделы целевого диска." >&2; exit 1;
+}
+P1="${P1_MATCHES[0]}"
+P2="${P2_MATCHES[0]}"
+
+assert_partition_safe() {
+  local part="$1" expected_number="$2" part_type part_number parent_name parent_mm
+  [[ -b "$part" ]] || { echo "Раздел исчез: $part" >&2; return 1; }
+  part_type="$(lsblk -dnro TYPE "$part" | tr -d '[:space:]')"
+  part_number="$(lsblk -dnro PARTN "$part" | tr -d '[:space:]')"
+  parent_name="$(lsblk -dnro PKNAME "$part" | tr -d '[:space:]')"
+  [[ "$part_type" == "part" && "$part_number" == "$expected_number" && "$parent_name" == "$TARGET_NAME" ]] || {
+    echo "Раздел $part не принадлежит выбранному диску или имеет неверный номер; форматирование запрещено." >&2
+    return 1
+  }
+  [[ -b "/dev/$parent_name" ]] || { echo "Родительский диск раздела не найден." >&2; return 1; }
+  parent_mm="$(lsblk -dnro MAJ:MIN "/dev/$parent_name" | tr -d '[:space:]')"
+  [[ "$parent_mm" == "$TARGET_MM" ]] || {
+    echo "Родительский диск раздела изменился; форматирование запрещено." >&2; return 1;
+  }
+}
 
 assert_target_safe
+assert_partition_safe "$P1" 1
 mkfs.fat -F32 "$P1"
 assert_target_safe
+assert_partition_safe "$P2" 2
 mkfs.btrfs -f "$P2"
 mount_tracked "$P2" /mnt
 btrfs subvolume create /mnt/@
