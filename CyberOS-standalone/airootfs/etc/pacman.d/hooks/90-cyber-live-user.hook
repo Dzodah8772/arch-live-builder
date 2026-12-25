@@ -9,4 +9,4 @@ Target = base
 Description = Creating the CyberOS live user...
 When = PostTransaction
 Depends = shadow
-Exec = /usr/local/bin/cyber-create-live-user
+Exec = /usr/bin/bash /usr/local/bin/cyber-create-live-user
