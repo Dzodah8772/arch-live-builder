@@ -64,6 +64,8 @@ grep -q '/sys/firmware/efi' "$INSTALLER"
 grep -q 'wipefs -af "$DISK"' "$INSTALLER"
 grep -q 'parted -s "$DISK" mklabel gpt' "$INSTALLER"
 grep -q 'pacstrap .*firefox thunar pipewire pipewire-pulse wireplumber' "$INSTALLER"
+grep -Fq "sed -i 's/^MODULES=()/MODULES=(btrfs)/' /etc/mkinitcpio.conf" "$INSTALLER"
+grep -q 'mkinitcpio -P' "$INSTALLER"
 ! grep -q '/tmp/cyberos-pass' "$INSTALLER"
 
 # No root auto-login or automatic installer launch; live user is non-root.
