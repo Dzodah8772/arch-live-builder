@@ -55,6 +55,22 @@ find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
 
+# Verify the staged Live root filesystem, not just the source profile.
+LIVE_ROOT="$WORK_DIR/x86_64/airootfs"
+if [[ ! -d "$LIVE_ROOT" ]]; then
+    echo "Ошибка: mkarchiso не оставил ожидаемый Live root filesystem: $LIVE_ROOT" >&2
+    exit 1
+fi
+if [[ ! -x "$LIVE_ROOT/usr/local/bin/cyber-create-live-user" ]]; then
+    echo "Ошибка: live-user helper is not executable in the staged ISO rootfs." >&2
+    exit 1
+fi
+if ! grep -q '^cyber:' "$LIVE_ROOT/etc/passwd"; then
+    echo "Ошибка: live user cyber was not created in the staged ISO rootfs." >&2
+    exit 1
+fi
+
+
 shopt -s nullglob
 iso_files=( "$OUT_DIR"/*.iso )
 if (( ${#iso_files[@]} == 0 )); then
