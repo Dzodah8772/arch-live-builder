@@ -7,7 +7,7 @@ Arch Linux based live ISO profile. The live image advertises BIOS (Syslinux) and
 - Firefox and Thunar
 - NetworkManager + iwd
 - PipeWire audio stack (PipeWire, PulseAudio compatibility and WirePlumber)
-- Btrfs tools, zram and related utilities
+- Btrfs root filesystem, explicit Btrfs initramfs module, zram and related utilities
 - systemd-boot for UEFI installation
 - custom whole-disk `cyber-install` installer
 
