@@ -59,6 +59,8 @@ test ! -f "$ROOT/airootfs/etc/systemd/system/getty@tty1.service.d/autologin.conf
 test ! -f "$ROOT/airootfs/root/.bash_profile"
 grep -q 'useradd --create-home --user-group --password .* cyber' "$ROOT/airootfs/usr/local/bin/cyber-create-live-user"
 grep -q 'Target = base' "$ROOT/airootfs/etc/pacman.d/hooks/90-cyber-live-user.hook"
+grep -Fq 'Exec = /usr/bin/bash /usr/local/bin/cyber-create-live-user' "$ROOT/airootfs/etc/pacman.d/hooks/90-cyber-live-user.hook"
+grep -Fq '["/usr/local/bin/cyber-create-live-user"]="0:0:755"' "$ROOT/profiledef.sh"
 grep -q 'remove from airootfs!' "$ROOT/airootfs/etc/pacman.d/hooks/90-cyber-live-user.hook"
 grep -Fq 'cyber ALL=(root) NOPASSWD: /usr/local/bin/cyber-install' "$ROOT/airootfs/etc/sudoers.d/cyber-install"
 grep -Fq 'exec startx' "$ROOT/airootfs/etc/skel/.bash_profile"
