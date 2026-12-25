@@ -55,21 +55,29 @@ find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
 mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_DIR"
 
-# Verify the staged Live root filesystem, not just the source profile.
-LIVE_ROOT="$WORK_DIR/x86_64/airootfs"
-if [[ ! -d "$LIVE_ROOT" ]]; then
-    echo "Ошибка: mkarchiso не оставил ожидаемый Live root filesystem: $LIVE_ROOT" >&2
+# Validate the actual SquashFS embedded in the ISO. mkarchiso removes its
+# temporary airootfs staging directory after producing the image, so checking
+# WORK_DIR/x86_64/airootfs would inspect a path that does not exist.
+SQUASHFS="$WORK_DIR/iso/arch/x86_64/airootfs.sfs"
+if [[ ! -s "$SQUASHFS" ]]; then
+    echo "Ошибка: не найден итоговый Live SquashFS: $SQUASHFS" >&2
     exit 1
 fi
-if [[ ! -x "$LIVE_ROOT/usr/local/bin/cyber-create-live-user" ]]; then
-    echo "Ошибка: live-user helper is not executable in the staged ISO rootfs." >&2
-    exit 1
-fi
-if ! grep -q '^cyber:' "$LIVE_ROOT/etc/passwd"; then
-    echo "Ошибка: live user cyber was not created in the staged ISO rootfs." >&2
+if ! command -v unsquashfs >/dev/null 2>&1; then
+    echo "Ошибка: unsquashfs недоступен; проверка Live rootfs невозможна." >&2
     exit 1
 fi
 
+# The pacman hook invokes this helper through /usr/bin/bash, so its execute
+# bit is not required; it must be present and readable in the final image.
+if ! unsquashfs -cat "$SQUASHFS" usr/local/bin/cyber-create-live-user >/dev/null; then
+    echo "Ошибка: live-user helper отсутствует или не читается в итоговом SquashFS." >&2
+    exit 1
+fi
+if ! unsquashfs -cat "$SQUASHFS" etc/passwd | grep -q '^cyber:'; then
+    echo "Ошибка: пользователь cyber не создан в итоговом Live SquashFS." >&2
+    exit 1
+fi
 
 shopt -s nullglob
 iso_files=( "$OUT_DIR"/*.iso )
