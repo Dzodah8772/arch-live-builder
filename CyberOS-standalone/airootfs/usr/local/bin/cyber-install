@@ -210,6 +210,14 @@ hwclock --systohc
 echo "$HOSTNAME" >/etc/hostname
 printf '127.0.0.1 localhost\n::1 localhost\n127.0.1.1 %s.localdomain %s\n' "$HOSTNAME" "$HOSTNAME" >/etc/hosts
 systemctl enable NetworkManager
+# The installed root filesystem is Btrfs. Force its module into initramfs
+# rather than relying on autodetection from the live environment.
+grep -q '^MODULES=()' /etc/mkinitcpio.conf || {
+  echo "Не удалось безопасно настроить MODULES в mkinitcpio.conf." >&2
+  exit 1
+}
+sed -i 's/^MODULES=()/MODULES=(btrfs)/' /etc/mkinitcpio.conf
+mkinitcpio -P
 bootctl install
 cat >/boot/loader/loader.conf <<EOF
 default cyberos.conf
