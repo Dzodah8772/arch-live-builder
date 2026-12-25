@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! getent passwd cyber >/dev/null 2>&1; then
+  useradd --create-home --user-group --password '' cyber
+fi

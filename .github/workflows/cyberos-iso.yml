@@ -18,7 +18,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Validate CyberOS profile
-        run: bash CyberOS-standalone/tests/run-tests.sh
+        run: |
+          bash CyberOS-standalone/tests/run-tests.sh
+          grep -Eq '^[[:space:]]+squashfs-tools[[:space:]]' Dockerfile
 
       - name: Build CyberOS Docker image
         run: docker build --pull -t cyberos-builder .

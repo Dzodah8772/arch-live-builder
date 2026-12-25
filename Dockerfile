@@ -17,6 +17,7 @@ RUN pacman -Syu --noconfirm \
       parted \
       rsync \
       sed \
+      squashfs-tools \
       sudo \
       util-linux \
     && pacman -Scc --noconfirm
