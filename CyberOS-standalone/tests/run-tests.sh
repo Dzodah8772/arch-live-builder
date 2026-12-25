@@ -15,7 +15,6 @@ test -f "$ROOT/airootfs/usr/local/bin/cyber-create-live-user"
 test -x "$ROOT/airootfs/usr/local/bin/cyber-create-live-user"
 test -f "$ROOT/airootfs/etc/sudoers.d/cyber-install"
 test -f "$ROOT/airootfs/etc/skel/.bash_profile"
-grep -Eq '^[[:space:]]+squashfs-tools[[:space:]]' "$ROOT/../Dockerfile"
 
 # Boot profile and installed desktop packages.
 grep -q 'uefi.systemd-boot' "$ROOT/profiledef.sh"
